@@ -1,3 +1,4 @@
+import { BloomFilter as BloomFiltersBloom } from "bloom-filters";
 import { BloomFilter } from "distillate/bloom";
 
 export const TARGET_FPR = 0.01;
@@ -18,5 +19,14 @@ export const distillateBloomAdapter: Adapter = {
     const f = BloomFilter.create(keys.length, TARGET_FPR);
     for (const key of keys) f.add(key);
     return { has: (key) => f.has(key), bitsPerKey: f.bitsPerKey };
+  },
+};
+
+export const bloomFiltersAdapter: Adapter = {
+  name: "bloom-filters",
+  build(keys) {
+    const f = BloomFiltersBloom.create(keys.length, TARGET_FPR);
+    for (const key of keys) f.add(key);
+    return { has: (key) => f.has(key), bitsPerKey: f.size / keys.length };
   },
 };
