@@ -37,6 +37,14 @@ test("bloom-filters adapter builds at the target FPR", () => {
   expect(f.bitsPerKey).toBeLessThan(10);
 });
 
+test("each adapter can create an empty, addable filter", () => {
+  for (const a of adapters) {
+    const f = a.create(1000);
+    f.add("x");
+    expect(f.has("x")).toBe(true);
+  }
+});
+
 test("adapters are configured to matching bits/key", () => {
   expect(adapters.map((a) => a.name)).toEqual([
     "distillate/bloom",
