@@ -1,6 +1,12 @@
 import { expect, test } from "vitest";
 
-import { cycle, envBanner, hitMissPools, measureFpr } from "../src/harness.js";
+import {
+  cycle,
+  envBanner,
+  hitMissPools,
+  lookupThunk,
+  measureFpr,
+} from "../src/harness.js";
 
 test("hitMissPools returns disjoint hit and miss pools", () => {
   const { hit, miss } = hitMissPools(1000);
@@ -26,4 +32,20 @@ test("envBanner names the runtime and reports core count", () => {
   const banner = envBanner();
   expect(banner).toMatch(/(node|bun|deno) v/);
   expect(banner).toMatch(/\d+ cores/);
+});
+
+test("lookupThunk queries successive cycling keys", () => {
+  const seen: string[] = [];
+  const filter = {
+    has(key: string) {
+      seen.push(key);
+      return false;
+    },
+  };
+  const run = lookupThunk(filter, ["a", "b", "c"]);
+  run();
+  run();
+  run();
+  run();
+  expect(seen).toEqual(["a", "b", "c", "a"]);
 });

@@ -1,6 +1,12 @@
+import { bench, do_not_optimize } from "mitata";
 import * as os from "node:os";
 
 export interface Queryable {
+  has(key: string): boolean;
+}
+
+export interface Insertable {
+  add(key: string): void;
   has(key: string): boolean;
 }
 
@@ -36,4 +42,25 @@ export function measureFpr(filter: Queryable, miss: readonly string[]): number {
 export function cycle<T>(pool: readonly T[]): () => T {
   let i = 0;
   return () => pool[i++ % pool.length]!;
+}
+
+export function lookupThunk(
+  filter: Queryable,
+  pool: readonly string[],
+): () => void {
+  const next = cycle(pool);
+  return () => {
+    do_not_optimize(filter.has(next()));
+  };
+}
+
+export function benchLookup(
+  name: string,
+  filter: Queryable,
+  pool: readonly string[],
+): void {
+  const run = lookupThunk(filter, pool);
+  bench(name, () => {
+    run();
+  });
 }
