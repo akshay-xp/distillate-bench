@@ -1,0 +1,29 @@
+import { expect, test } from "vitest";
+
+import { cycle, envBanner, hitMissPools, measureFpr } from "../src/harness.js";
+
+test("hitMissPools returns disjoint hit and miss pools", () => {
+  const { hit, miss } = hitMissPools(1000);
+  expect(hit).toHaveLength(1000);
+  expect(miss).toHaveLength(1000);
+  expect(new Set([...hit, ...miss]).size).toBe(2000);
+});
+
+test("cycle walks the pool in order and wraps", () => {
+  const next = cycle(["a", "b"]);
+  expect(next()).toBe("a");
+  expect(next()).toBe("b");
+  expect(next()).toBe("a");
+});
+
+test("measureFpr reports the miss-set positive rate of a built filter", () => {
+  const miss = hitMissPools(100).miss;
+  expect(measureFpr({ has: () => true }, miss)).toBe(1);
+  expect(measureFpr({ has: () => false }, miss)).toBe(0);
+});
+
+test("envBanner names the runtime and reports core count", () => {
+  const banner = envBanner();
+  expect(banner).toMatch(/(node|bun|deno) v/);
+  expect(banner).toMatch(/\d+ cores/);
+});
