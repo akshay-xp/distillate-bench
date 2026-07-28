@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 
 import {
   classicBloomRows,
+  comparisonRows,
   distillateOnlyRows,
   FUSE8_FPR,
 } from "../src/compare.js";
@@ -45,4 +46,26 @@ test("distillateOnlyRows reports the standalone structures", () => {
   expect(fuse16.measuredFpr).toBeGreaterThan(0);
   expect(fuse16.measuredFpr).toBeLessThan(FUSE8_FPR);
   expect(fuse16.bitsPerKey).toBe(2 * fuse8.bitsPerKey);
+});
+
+test("comparisonRows assembles classic + standalone across capacities", () => {
+  const rows = comparisonRows([10000, 100000]);
+  expect(rows).toHaveLength(12);
+  expect(rows.slice(0, 6).map((r) => r.name)).toEqual([
+    "distillate/bloom",
+    "bloom-filters",
+    "bloomfilter",
+    "blocked",
+    "fuse8",
+    "fuse16",
+  ]);
+  for (const r of rows) {
+    const isClassic = !r.standalone;
+    expect(isClassic).toBe(
+      ["distillate/bloom", "bloom-filters", "bloomfilter"].includes(r.name),
+    );
+    if (isClassic) {
+      expect(r.measuredFpr).toBeLessThanOrEqual(1.25 * r.targetFpr);
+    }
+  }
 });

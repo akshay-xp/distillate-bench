@@ -37,6 +37,13 @@ export function classicBloomRows(capacities: number[]): ComparisonRow[] {
   return rows;
 }
 
+export function comparisonRows(capacities: number[]): ComparisonRow[] {
+  return capacities.flatMap((n) => [
+    ...classicBloomRows([n]),
+    ...distillateOnlyRows([n]),
+  ]);
+}
+
 export function distillateOnlyRows(capacities: number[]): ComparisonRow[] {
   const miss = hitMissPools(MISS).miss;
   const rows: ComparisonRow[] = [];
