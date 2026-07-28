@@ -1,3 +1,6 @@
+import { BlockedBloomFilter } from "distillate/blocked";
+import { BinaryFuse16, BinaryFuse8 } from "distillate/fuse";
+
 import { adapters, TARGET_FPR } from "./adapters.js";
 import { hitMissPools, measureFpr } from "./harness.js";
 
@@ -30,6 +33,37 @@ export function classicBloomRows(capacities: number[]): ComparisonRow[] {
         standalone: false,
       });
     }
+  }
+  return rows;
+}
+
+export function distillateOnlyRows(capacities: number[]): ComparisonRow[] {
+  const miss = hitMissPools(MISS).miss;
+  const rows: ComparisonRow[] = [];
+  for (const n of capacities) {
+    const hit = hitMissPools(n).hit;
+
+    const blocked = BlockedBloomFilter.create(n, TARGET_FPR);
+    for (const key of hit) blocked.add(key);
+
+    const row = (
+      name: string,
+      targetFpr: number,
+      filter: { has(key: string): boolean; bitsPerKey: number },
+    ): ComparisonRow => ({
+      name,
+      n,
+      targetFpr,
+      measuredFpr: measureFpr(filter, miss),
+      bitsPerKey: filter.bitsPerKey,
+      standalone: true,
+    });
+
+    rows.push(
+      row("blocked", TARGET_FPR, blocked),
+      row("fuse8", FUSE8_FPR, BinaryFuse8.from(hit)),
+      row("fuse16", FUSE16_FPR, BinaryFuse16.from(hit)),
+    );
   }
   return rows;
 }

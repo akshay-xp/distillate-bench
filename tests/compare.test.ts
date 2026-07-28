@@ -1,6 +1,10 @@
 import { expect, test } from "vitest";
 
-import { classicBloomRows } from "../src/compare.js";
+import {
+  classicBloomRows,
+  distillateOnlyRows,
+  FUSE8_FPR,
+} from "../src/compare.js";
 
 test("classicBloomRows builds a matched head-to-head at each capacity", () => {
   const rows = classicBloomRows([100000]);
@@ -17,4 +21,28 @@ test("classicBloomRows builds a matched head-to-head at each capacity", () => {
     expect(r.measuredFpr).toBeGreaterThan(0);
     expect(r.measuredFpr).toBeLessThanOrEqual(1.25 * 0.01);
   }
+});
+
+test("distillateOnlyRows reports the standalone structures", () => {
+  const rows = distillateOnlyRows([100000]);
+  expect(rows.map((r) => r.name)).toEqual(["blocked", "fuse8", "fuse16"]);
+  for (const r of rows) {
+    expect(r.standalone).toBe(true);
+    expect(r.bitsPerKey).toBeGreaterThan(0);
+  }
+  const by = (name: string) => {
+    const r = rows.find((x) => x.name === name);
+    if (!r) throw new Error(`no row for ${name}`);
+    return r;
+  };
+  const blocked = by("blocked");
+  expect(blocked.measuredFpr).toBeGreaterThan(0);
+  expect(blocked.measuredFpr).toBeLessThanOrEqual(1.3 * 0.01);
+  const fuse8 = by("fuse8");
+  expect(fuse8.measuredFpr).toBeGreaterThan(0);
+  expect(fuse8.measuredFpr).toBeLessThanOrEqual(1.25 * FUSE8_FPR);
+  const fuse16 = by("fuse16");
+  expect(fuse16.measuredFpr).toBeGreaterThan(0);
+  expect(fuse16.measuredFpr).toBeLessThan(FUSE8_FPR);
+  expect(fuse16.bitsPerKey).toBe(2 * fuse8.bitsPerKey);
 });
