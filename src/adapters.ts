@@ -48,3 +48,9 @@ export const bloomfilterAdapter: Adapter = {
     return { has: (key) => f.test(key), bitsPerKey: actualBits / keys.length };
   },
 };
+
+export const adapters: Adapter[] = [
+  distillateBloomAdapter,
+  bloomFiltersAdapter,
+  bloomfilterAdapter,
+];
