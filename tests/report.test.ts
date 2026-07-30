@@ -1,7 +1,11 @@
 import { expect, test } from "vitest";
 
 import type { ComparisonRow } from "../src/compare.js";
-import { spaceAccuracyTable, throughputTable } from "../src/report.js";
+import {
+  renderResults,
+  spaceAccuracyTable,
+  throughputTable,
+} from "../src/report.js";
 
 const classic: ComparisonRow = {
   name: "distillate/bloom",
@@ -46,4 +50,23 @@ test("throughputTable renders labels and formatted ops in insertion order", () =
   expect(table.indexOf("distillate/bloom")).toBeLessThan(
     table.indexOf("bloom-filters"),
   );
+});
+
+test("renderResults includes metadata, tables, and the fairness statement", () => {
+  const md = renderResults({
+    banner: "distillate-bench | node v24 | arm64 | Apple M1 | 8 cores",
+    version: "0.1.1",
+    date: "2026-07-31",
+    targetFpr: 0.01,
+    throughputCapacity: 100000,
+    spaceTable: "SPACE_TBL",
+    throughputTable: "TPUT_TBL",
+  });
+  expect(md).toContain("0.1.1");
+  expect(md).toContain("2026-07-31");
+  expect(md).toContain("distillate-bench | node v24 | arm64 | Apple M1 | 8 cores");
+  expect(md).toContain("SPACE_TBL");
+  expect(md).toContain("TPUT_TBL");
+  expect(md).toContain("same target FPR");
+  expect(md).toContain("identical code");
 });

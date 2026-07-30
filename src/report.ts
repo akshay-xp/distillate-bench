@@ -17,6 +17,37 @@ export function spaceAccuracyTable(rows: ComparisonRow[]): string {
   return [header, ...body].join("\n");
 }
 
+export interface ResultsOptions {
+  banner: string;
+  version: string;
+  date: string;
+  targetFpr: number;
+  throughputCapacity: number;
+  spaceTable: string;
+  throughputTable: string;
+}
+
+export function renderResults(opts: ResultsOptions): string {
+  return [
+    "# distillate-bench results",
+    "",
+    `- Machine: ${opts.banner}`,
+    `- Package: distillate@${opts.version}`,
+    `- Date: ${opts.date}`,
+    "",
+    `All filters are configured at the same target FPR (${String(opts.targetFpr * 100)}%) and measured by identical code.`,
+    "",
+    "## Space and accuracy",
+    "",
+    opts.spaceTable,
+    "",
+    `## Throughput (n = ${capacityLabel(opts.throughputCapacity)})`,
+    "",
+    opts.throughputTable,
+    "",
+  ].join("\n");
+}
+
 function ops(v: number): string {
   return v >= 1_000_000
     ? `${(v / 1_000_000).toFixed(2)} M ops/s`
