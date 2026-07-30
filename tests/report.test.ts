@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 
 import type { ComparisonRow } from "../src/compare.js";
-import { spaceAccuracyTable } from "../src/report.js";
+import { spaceAccuracyTable, throughputTable } from "../src/report.js";
 
 const classic: ComparisonRow = {
   name: "distillate/bloom",
@@ -30,4 +30,20 @@ test("spaceAccuracyTable renders headers, formatted cells, and standalone label"
   expect(table).toContain("9.59");
   expect(table).toContain("0.98%");
   expect(table).toContain("no incumbent equivalent");
+});
+
+test("throughputTable renders labels and formatted ops in insertion order", () => {
+  const table = throughputTable(
+    new Map([
+      ["distillate/bloom has (hit)", 6_800_000],
+      ["bloom-filters has (hit)", 285_000],
+    ]),
+  );
+  expect(table).toContain("distillate/bloom has (hit)");
+  expect(table).toContain("bloom-filters has (hit)");
+  expect(table).toContain("6.80 M ops/s");
+  expect(table).toContain("285 k ops/s");
+  expect(table.indexOf("distillate/bloom")).toBeLessThan(
+    table.indexOf("bloom-filters"),
+  );
 });
