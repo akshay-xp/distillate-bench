@@ -1,0 +1,33 @@
+import { expect, test } from "vitest";
+
+import type { ComparisonRow } from "../src/compare.js";
+import { spaceAccuracyTable } from "../src/report.js";
+
+const classic: ComparisonRow = {
+  name: "distillate/bloom",
+  n: 100000,
+  targetFpr: 0.01,
+  measuredFpr: 0.0098,
+  bitsPerKey: 9.59,
+  standalone: false,
+};
+
+const standalone: ComparisonRow = {
+  name: "fuse8",
+  n: 100000,
+  targetFpr: 2 ** -8,
+  measuredFpr: 0.0039,
+  bitsPerKey: 9.1,
+  standalone: true,
+};
+
+test("spaceAccuracyTable renders headers, formatted cells, and standalone label", () => {
+  const table = spaceAccuracyTable([classic, standalone]);
+  expect(table).toContain("Structure");
+  expect(table).toContain("bits/key");
+  expect(table).toContain("measured FPR");
+  expect(table).toContain("100k");
+  expect(table).toContain("9.59");
+  expect(table).toContain("0.98%");
+  expect(table).toContain("no incumbent equivalent");
+});
