@@ -1,4 +1,14 @@
+import { writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { pathToFileURL } from "node:url";
+
+import { run } from "mitata";
+
+import { comparisonRows } from "./compare.js";
 import type { ComparisonRow } from "./compare.js";
+import { TARGET_FPR } from "./adapters.js";
+import { envBanner } from "./harness.js";
+import { registerThroughputBenches } from "./throughput.js";
 
 function capacityLabel(n: number): string {
   if (n >= 1_000_000) return `${String(n / 1_000_000)}M`;
@@ -55,10 +65,62 @@ function ops(v: number): string {
 }
 
 export function throughputTable(opsByLabel: Map<string, number>): string {
-  const header =
-    "| Operation | Throughput |\n| --- | --- |";
-  const body = [...opsByLabel].map(
-    ([label, v]) => `| ${label} | ${ops(v)} |`,
-  );
+  const header = "| Operation | Throughput |\n| --- | --- |";
+  const body = [...opsByLabel].map(([label, v]) => `| ${label} | ${ops(v)} |`);
   return [header, ...body].join("\n");
+}
+
+const CAPACITIES = [100_000, 1_000_000];
+const THROUGHPUT_CAPACITY = 100_000;
+
+interface MitataResult {
+  benchmarks: { alias: string; runs: { stats: { avg: number } }[] }[];
+}
+
+async function collectThroughput(n: number): Promise<Map<string, number>> {
+  registerThroughputBenches(n);
+  // Silence mitata's own rendering by overriding its print hook with a no-op;
+  // the benchmark data is still returned for our own table.
+  const opts = { print: () => undefined } as unknown as Parameters<
+    typeof run
+  >[0];
+  const result = (await run(opts)) as unknown as MitataResult;
+  return new Map(
+    result.benchmarks.map((b) => [
+      b.alias,
+      1e9 / (b.runs[0]?.stats.avg ?? NaN),
+    ]),
+  );
+}
+
+async function main(): Promise<void> {
+  const require = createRequire(import.meta.url);
+  const version = (require("distillate/package.json") as { version: string })
+    .version;
+  const banner = envBanner();
+
+  const spaceTable = spaceAccuracyTable(comparisonRows(CAPACITIES));
+  const tput = throughputTable(await collectThroughput(THROUGHPUT_CAPACITY));
+
+  console.log(banner);
+  console.log("\n" + spaceTable);
+  console.log("\n" + tput);
+
+  const md = renderResults({
+    banner,
+    version,
+    date: new Date().toLocaleDateString("en-CA"),
+    targetFpr: TARGET_FPR,
+    throughputCapacity: THROUGHPUT_CAPACITY,
+    spaceTable,
+    throughputTable: tput,
+  });
+  writeFileSync(new URL("../RESULTS.md", import.meta.url), md);
+}
+
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href
+) {
+  await main();
 }

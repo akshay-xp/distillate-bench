@@ -12,7 +12,7 @@
   "dependencies": {
     "bloom-filters": "^3.0.4",
     "bloomfilter": "^1.1.0",
-    "distillate": "^0.1.0"
+    "distillate": "^0.1.1"
   },
   "devDependencies": {
     "@types/bloomfilter": "^0.0.2",

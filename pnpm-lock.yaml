@@ -15,8 +15,8 @@ importers:
         specifier: ^1.1.0
         version: 1.1.0
       distillate:
-        specifier: ^0.1.0
-        version: 0.1.0
+        specifier: ^0.1.1
+        version: 0.1.1
     devDependencies:
       '@types/bloomfilter':
         specifier: ^0.0.2
@@ -398,8 +398,8 @@ packages:
     resolution: {integrity: sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==}
     engines: {node: '>=8'}
 
-  distillate@0.1.0:
-    resolution: {integrity: sha512-9qmJ3VRoLN4IJyU/2l13gZGDiYU6RY8aYbDGSm2+S629j6OBKOI+o6xhY+u5snAVtCuQ2G5oLGLpk5BE6nHoAg==}
+  distillate@0.1.1:
+    resolution: {integrity: sha512-GsPL6uEqlWlT6DVmNmBVWm40/XW+O3DayZMGQFg0AnTv09mvs0Z47NVMWEfoQXETt44+k45E/ulsm+unVi6Ewg==}
     engines: {node: '>=20'}
 
   es-module-lexer@2.3.1:
@@ -939,7 +939,7 @@ snapshots:
 
   detect-libc@2.1.2: {}
 
-  distillate@0.1.0: {}
+  distillate@0.1.1: {}
 
   es-module-lexer@2.3.1: {}
 
