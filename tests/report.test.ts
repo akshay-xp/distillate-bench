@@ -69,4 +69,5 @@ test("renderResults includes metadata, tables, and the fairness statement", () =
   expect(md).toContain("TPUT_TBL");
   expect(md).toContain("same target FPR");
   expect(md).toContain("identical code");
+  expect(md).toContain("[METHODOLOGY.md](./METHODOLOGY.md)");
 });

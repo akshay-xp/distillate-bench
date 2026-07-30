@@ -46,6 +46,7 @@ export function renderResults(opts: ResultsOptions): string {
     `- Date: ${opts.date}`,
     "",
     `All filters are configured at the same target FPR (${String(opts.targetFpr * 100)}%) and measured by identical code.`,
+    "See [METHODOLOGY.md](./METHODOLOGY.md) for how these benches are run.",
     "",
     "## Space and accuracy",
     "",

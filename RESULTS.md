@@ -5,6 +5,7 @@
 - Date: 2026-07-31
 
 All filters are configured at the same target FPR (1%) and measured by identical code.
+See [METHODOLOGY.md](./METHODOLOGY.md) for how these benches are run.
 
 ## Space and accuracy
 
@@ -27,18 +28,18 @@ All filters are configured at the same target FPR (1%) and measured by identical
 
 | Operation | Throughput |
 | --- | --- |
-| distillate/bloom add | 7.03 M ops/s |
-| distillate/bloom has (hit) | 7.01 M ops/s |
-| distillate/bloom has (miss) | 6.69 M ops/s |
-| bloom-filters add | 286 k ops/s |
-| bloom-filters has (hit) | 286 k ops/s |
-| bloom-filters has (miss) | 286 k ops/s |
-| bloomfilter add | 13.02 M ops/s |
-| bloomfilter has (hit) | 14.14 M ops/s |
-| bloomfilter has (miss) | 12.33 M ops/s |
-| blocked has (hit) | 7.08 M ops/s |
-| blocked has (miss) | 6.75 M ops/s |
-| fuse8 has (hit) | 5.50 M ops/s |
-| fuse8 has (miss) | 5.43 M ops/s |
-| fuse16 has (hit) | 5.41 M ops/s |
-| fuse16 has (miss) | 5.47 M ops/s |
+| distillate/bloom add | 6.76 M ops/s |
+| distillate/bloom has (hit) | 7.03 M ops/s |
+| distillate/bloom has (miss) | 6.73 M ops/s |
+| bloom-filters add | 289 k ops/s |
+| bloom-filters has (hit) | 285 k ops/s |
+| bloom-filters has (miss) | 290 k ops/s |
+| bloomfilter add | 13.19 M ops/s |
+| bloomfilter has (hit) | 14.18 M ops/s |
+| bloomfilter has (miss) | 12.29 M ops/s |
+| blocked has (hit) | 7.14 M ops/s |
+| blocked has (miss) | 6.79 M ops/s |
+| fuse8 has (hit) | 5.55 M ops/s |
+| fuse8 has (miss) | 5.51 M ops/s |
+| fuse16 has (hit) | 5.52 M ops/s |
+| fuse16 has (miss) | 5.50 M ops/s |
